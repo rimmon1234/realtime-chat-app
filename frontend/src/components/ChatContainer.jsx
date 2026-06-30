@@ -48,7 +48,7 @@ const ChatContainer = () => {
                         src={
                           message.senderId === authUser._id
                             ? authUser.profilePic || "/avatar.png"
-                            : selectedUser.profilePic || "/avatar.png"
+                            : selectedUser.profilePics || "/avatar.png"
                         }
                         alt="profile pic"
                       />
