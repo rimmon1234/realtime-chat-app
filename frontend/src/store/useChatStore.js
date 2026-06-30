@@ -7,6 +7,7 @@ export const useChatStore = create((set,get)=>({
     messages:[],
     users:[],
     selectedUser:null,
+    unreadCounts:{},
     isUserLoading:false,
     isMessagesLoading:false,
     isSendingMessage:false,
@@ -27,6 +28,15 @@ export const useChatStore = create((set,get)=>({
         try {
             const res = await axiosInstance(`/messages/${userId}`);
             set({messages:res.data});
+            const { unreadCounts } = get();
+            if (unreadCounts[userId]) {
+                set({
+                    unreadCounts: {
+                        ...unreadCounts,
+                        [userId]: 0
+                    }
+                });
+            }
         } catch (error) {
             console.log(error.response.data.message);
         }
@@ -48,19 +58,42 @@ export const useChatStore = create((set,get)=>({
         }
     },
     subscribeToMessages:()=>{
-        const {selectedUser}=get();
-        if(!selectedUser) return;
         const socket=useAuthStore.getState().socket;
+        if(!socket) return;
+        socket.off("newMessage");
         socket.on("newMessage",(newMessage)=>{
-            if(newMessage.senderId!==selectedUser._id) return;
-            set({
-                messages:[...get().messages,newMessage]
-            });
+            const {selectedUser,messages,unreadCounts}=get();
+            if(selectedUser && newMessage.senderId===selectedUser._id){
+                set({
+                    messages:[...messages,newMessage]
+                });
+            } else {
+                const count = unreadCounts[newMessage.senderId] || 0;
+                set({
+                    unreadCounts: {
+                        ...unreadCounts,
+                        [newMessage.senderId]: count + 1
+                    }
+                });
+            }
         });
     },
     unsubscribeFromMessages:()=>{
         const socket=useAuthStore.getState().socket;
-        socket.off("newMessage");
+        if(socket) socket.off("newMessage");
     },
-    setSelectedUser:async(selectedUser)=> set({selectedUser}),
+    setSelectedUser:async(selectedUser)=>{
+        set({selectedUser});
+        if(selectedUser){
+            const {unreadCounts}=get();
+            if(unreadCounts[selectedUser._id]){
+                set({
+                    unreadCounts:{
+                        ...unreadCounts,
+                        [selectedUser._id]:0
+                    }
+                });
+            }
+        }
+    },
 }));

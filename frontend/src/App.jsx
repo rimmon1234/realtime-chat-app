@@ -9,15 +9,25 @@ import LoginPage from "./pages/LoginPage.jsx";
 import { Navigate } from "react-router-dom";
 import { useAuthStore } from "./store/useAuthStore.js";
 import { useThemeStore } from "./store/useThemeStore.js";
+import { useChatStore } from "./store/useChatStore.js";
 import {Loader} from "lucide-react";
 import {Toaster} from "react-hot-toast"
 
 const App = () => {
-  const {authUser,checkAuth,isCheckingAuth}  = useAuthStore();
+  const {authUser,checkAuth,isCheckingAuth,socket}  = useAuthStore();
   const {theme}=useThemeStore()
+  const {subscribeToMessages,unsubscribeFromMessages}=useChatStore();
+  
   useEffect(()=>{
     checkAuth()
   },[checkAuth]);
+
+  useEffect(()=>{
+    if(socket){
+      subscribeToMessages();
+      return ()=> unsubscribeFromMessages();
+    }
+  },[socket,subscribeToMessages,unsubscribeFromMessages]);
 
   console.log({authUser});
   if(isCheckingAuth && !authUser) return(

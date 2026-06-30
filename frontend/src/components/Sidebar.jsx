@@ -6,7 +6,7 @@ import { Users } from 'lucide-react';
 import { useState } from 'react';
 
 const Sidebar = () => {
-  const {getUsers,users,selectedUser,setSelectedUser,isUsersLoading}=useChatStore();
+  const {getUsers,users,selectedUser,setSelectedUser,isUsersLoading,unreadCounts = {}}=useChatStore();
   const {onlineUsers}=useAuthStore();
   const [showOnlineOnly,setShowOnlineOnly]=useState(false);
   useEffect(()=>{
@@ -57,13 +57,25 @@ const Sidebar = () => {
                   rounded-full ring-2 ring-zinc-900"
                 />
               )}
+              {unreadCounts[user._id] > 0 && (
+                <span className="absolute -top-1 -right-1 bg-primary text-primary-content text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center lg:hidden">
+                  {unreadCounts[user._id]}
+                </span>
+              )}
             </div>
               {/* User info - only visible on larger screens */}
-            <div className="hidden lg:block text-left min-w-0">
-              <div className="font-medium truncate">{user.fullName}</div>
-              <div className="text-sm text-zinc-400">
-                {onlineUsers.includes(user._id) ? "Online" : "Offline"}
+            <div className="hidden lg:flex justify-between items-center flex-1 min-w-0">
+              <div className="text-left min-w-0">
+                <div className="font-medium truncate">{user.fullName}</div>
+                <div className="text-sm text-zinc-400">
+                  {onlineUsers.includes(user._id) ? "Online" : "Offline"}
+                </div>
               </div>
+              {unreadCounts[user._id] > 0 && (
+                <span className="bg-primary text-primary-content text-xs font-semibold px-2 py-0.5 rounded-full">
+                  {unreadCounts[user._id]}
+                </span>
+              )}
             </div>
           </button>
         ))}
