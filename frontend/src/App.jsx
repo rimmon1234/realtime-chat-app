@@ -16,7 +16,8 @@ import {Toaster} from "react-hot-toast"
 const App = () => {
   const {authUser,checkAuth,isCheckingAuth,socket}  = useAuthStore();
   const {theme}=useThemeStore()
-  const {subscribeToMessages,unsubscribeFromMessages}=useChatStore();
+  const subscribeToMessages = useChatStore(state => state.subscribeToMessages);
+  const unsubscribeFromMessages = useChatStore(state => state.unsubscribeFromMessages);
   
   useEffect(()=>{
     checkAuth()

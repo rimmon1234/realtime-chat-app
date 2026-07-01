@@ -108,7 +108,10 @@ export const useChatStore = create((set,get)=>({
     createGroup: async (groupData) => {
         try {
             const res = await axiosInstance.post("/groups", groupData);
-            set({ groups: [res.data, ...get().groups] });
+            const { groups } = get();
+            if (!groups.some(g => g._id === res.data._id)) {
+                set({ groups: [res.data, ...groups] });
+            }
             toast.success("Group created successfully!");
             return res.data;
         } catch (error) {
