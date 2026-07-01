@@ -6,7 +6,7 @@ const MessageInput = () => {
   const [text,setText]=useState("");
   const [imagePreview,setImagePreview] = useState(null);
   const fileInputRef = useRef(null);
-  const {sendMessage,isSendingMessage}=useChatStore();
+  const { sendMessage, sendGroupMessage, isSendingMessage, selectedUser, selectedGroup } = useChatStore();
   const handleImageChange=(e)=>{
     const file = e.target.files[0];
     if(!file.type.startsWith("image/")){
@@ -28,10 +28,17 @@ const MessageInput = () => {
     e.preventDefault();
     if(!text.trim() && !imagePreview) return;
     try {
-      await sendMessage({
-        text:text.trim(),
-        image:imagePreview,
-      });
+      if (selectedUser) {
+        await sendMessage({
+          text:text.trim(),
+          image:imagePreview,
+        });
+      } else if (selectedGroup) {
+        await sendGroupMessage(selectedGroup._id, {
+          text:text.trim(),
+          image:imagePreview,
+        });
+      }
       setText("");
       setImagePreview(null);
       if(fileInputRef.current) fileInputRef.current.value=""; 

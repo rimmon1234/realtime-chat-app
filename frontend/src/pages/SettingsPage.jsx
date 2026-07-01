@@ -1,7 +1,8 @@
 import React from 'react';
 import { useThemeStore } from '../store/useThemeStore.js';
-import { Send } from 'lucide-react';
+import { Send, ArrowLeft } from 'lucide-react';
 import { THEMES } from '../constants/index.js';
+import { Link } from 'react-router-dom';
 
 const PREVIEW_MESSAGES = [
   { id: 1, content: "Hey! How's it going?", isSent: false },
@@ -12,6 +13,12 @@ const SettingsPage = () => {
   const { theme, setTheme } = useThemeStore();
   return (
     <div className="min-h-screen container mx-auto px-4 py-20 max-w-5xl">
+          <div className="mb-4">
+            <Link to="/" className="btn btn-ghost btn-sm gap-2">
+              <ArrowLeft className="w-4 h-4" />
+              Back to Home
+            </Link>
+          </div>
           <div className="space-y-6">
             <div className="flex flex-col gap-1">
               <h2 className="text-lg font-semibold">Theme</h2>
