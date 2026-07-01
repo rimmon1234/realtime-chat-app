@@ -11,20 +11,28 @@ const io = new Server(server,{
     }
 });
 
-export function getReceiverSocketId(userId){
-    return userSocketMap[userId];
-}
+const userSocketMap = {}; // userId -> connectionCount
 
-const userSocketMap = {};
+export function getReceiverSocketId(userId){
+    return userSocketMap[userId] > 0 ? userId : null;
+}
 
 io.on("connection",(socket)=>{
     console.log("A user connected",socket.id);
     const userId = socket.handshake.query.userId;
-    if(userId) userSocketMap[userId]=socket.id;
+    if(userId) {
+        socket.join(userId);
+        userSocketMap[userId] = (userSocketMap[userId] || 0) + 1;
+    }
     io.emit("getOnlineUsers",Object.keys(userSocketMap));
     socket.on("disconnect",()=>{
         console.log("A user disconnected",socket.id);
-        delete userSocketMap[userId];
+        if(userId) {
+            userSocketMap[userId] = (userSocketMap[userId] || 1) - 1;
+            if (userSocketMap[userId] <= 0) {
+                delete userSocketMap[userId];
+            }
+        }
         io.emit("getOnlineUsers",Object.keys(userSocketMap));
     });
 });

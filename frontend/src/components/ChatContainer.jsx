@@ -54,7 +54,10 @@ const ChatContainer = () => {
 
           const avatarSrc = isMyMessage
             ? (authUser.profilePics || "/avatar.png")
-            : (message.senderId?.profilePics || "/avatar.png");
+            : (selectedUser
+                ? (selectedUser.profilePics || "/avatar.png")
+                : (message.senderId?.profilePics || "/avatar.png")
+              );
 
           const senderName = isMyMessage ? "" : (message.senderId?.fullName || "Group Member");
 

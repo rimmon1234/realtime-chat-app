@@ -32,6 +32,10 @@ export const createGroup = async (req, res) => {
             return res.status(400).json({ message: "Group name is required" });
         }
 
+        if (!members || !Array.isArray(members) || members.length < 2) {
+            return res.status(400).json({ message: "Please select at least 2 members to create a group" });
+        }
+
         let imageUrl = "";
         if (groupIcon) {
             const uploadResponse = await cloudinary.uploader.upload(groupIcon);

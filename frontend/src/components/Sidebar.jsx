@@ -70,6 +70,10 @@ const Sidebar = () => {
       toast.error("Group name is required");
       return;
     }
+    if (selectedMembers.length < 2) {
+      toast.error("Please select at least 2 members to create a group");
+      return;
+    }
     setIsCreating(true);
     try {
       const newGroup = await createGroup({
